@@ -1,0 +1,17 @@
+services:
+  web:
+    build: .
+    ports:
+      - "5001:5001"
+    env_file:
+      - .env
+    environment:
+      - FLASK_HOST=0.0.0.0
+      - FLASK_PORT=5001
+      - FLASK_DEBUG=false
+    volumes:
+      - uploads:/app/static/uploads
+    restart: unless-stopped
+
+volumes:
+  uploads:

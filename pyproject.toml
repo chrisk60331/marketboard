@@ -1,0 +1,32 @@
+[project]
+name = "bb-marketplace"
+version = "0.1.0"
+description = "Marketplace for backboard.io apps"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "flask>=3.0.0",
+    "backboard-sdk>=1.4.7",
+    "requests>=2.31.0",
+    "python-multipart>=0.0.6",
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "ruff>=0.1.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]

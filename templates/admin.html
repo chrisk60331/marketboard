@@ -1,0 +1,725 @@
+{% extends "base.html" %}
+
+{% block title %}Admin - Backboard Marketplace{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-white">Admin Panel</h1>
+            <p class="text-night-400 mt-1">Manage marketplace apps</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <span id="app-count" class="text-night-400"></span>
+            <button id="refresh-btn" class="px-4 py-2 rounded-lg bg-night-800 text-night-300 border border-night-700 hover:border-night-600 transition-all">
+                Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Bulk Actions -->
+    <div id="bulk-actions" class="hidden mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-between">
+        <span class="text-red-400">
+            <span id="selected-count">0</span> app(s) selected
+        </span>
+        <button id="delete-selected" class="px-4 py-2 rounded-lg bg-red-500 hover:bg-red-400 text-white font-medium transition-all">
+            Delete Selected
+        </button>
+    </div>
+
+    <!-- Apps Table -->
+    <div class="bg-night-900/50 rounded-2xl border border-night-800/50 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b border-night-800/50">
+                        <th class="px-4 py-4 text-left">
+                            <input type="checkbox" id="select-all" class="w-4 h-4 rounded bg-night-800 border-night-600 text-bb-500 focus:ring-bb-500/20">
+                        </th>
+                        <th class="px-4 py-4 text-left text-sm font-medium text-night-400">Preview</th>
+                        <th class="px-4 py-4 text-left text-sm font-medium text-night-400">Title</th>
+                        <th class="px-4 py-4 text-left text-sm font-medium text-night-400">Description</th>
+                        <th class="px-4 py-4 text-left text-sm font-medium text-night-400">Source</th>
+                        <th class="px-4 py-4 text-left text-sm font-medium text-night-400">Tags</th>
+                        <th class="px-4 py-4 text-left text-sm font-medium text-night-400">Author</th>
+                        <th class="px-4 py-4 text-left text-sm font-medium text-night-400">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="apps-table-body">
+                    <!-- Apps will be loaded dynamically -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loading" class="flex items-center justify-center py-20">
+        <div class="flex items-center gap-3 text-night-400">
+            <svg class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span>Loading apps...</span>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-20">
+        <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-night-800/50 flex items-center justify-center">
+            <svg class="w-10 h-10 text-night-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+            </svg>
+        </div>
+        <h3 class="text-xl font-semibold text-white mb-2">No apps yet</h3>
+        <p class="text-night-400">Submit your first app to get started</p>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="edit-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-night-950/80 backdrop-blur-sm" id="modal-backdrop"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+        <div class="bg-night-900 rounded-2xl border border-night-800 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-night-800">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-semibold text-white">Edit App</h2>
+                    <button id="close-modal" class="text-night-400 hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <form id="edit-form" class="p-6 space-y-4" enctype="multipart/form-data">
+                <input type="hidden" id="edit-id">
+                
+                <div>
+                    <label class="block text-sm font-medium text-night-200 mb-2">Title</label>
+                    <input type="text" id="edit-title" class="w-full px-4 py-3 rounded-xl bg-night-800 border border-night-700 text-white focus:outline-none focus:border-bb-500/50 focus:ring-2 focus:ring-bb-500/20">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-night-200 mb-2">Description</label>
+                    <textarea id="edit-description" rows="4" class="w-full px-4 py-3 rounded-xl bg-night-800 border border-night-700 text-white focus:outline-none focus:border-bb-500/50 focus:ring-2 focus:ring-bb-500/20 resize-none"></textarea>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-night-200 mb-2">Source URL</label>
+                    <input type="url" id="edit-source-url" class="w-full px-4 py-3 rounded-xl bg-night-800 border border-night-700 text-white focus:outline-none focus:border-bb-500/50 focus:ring-2 focus:ring-bb-500/20">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-night-200 mb-2">Tags (comma-separated)</label>
+                    <input type="text" id="edit-tags" class="w-full px-4 py-3 rounded-xl bg-night-800 border border-night-700 text-white focus:outline-none focus:border-bb-500/50 focus:ring-2 focus:ring-bb-500/20">
+                </div>
+                
+                <!-- Media Upload or URL -->
+                <div>
+                    <label class="block text-sm font-medium text-night-200 mb-2">
+                        Preview Media
+                    </label>
+                    
+                    <!-- Media Type Toggle -->
+                    <div class="flex gap-2 mb-4">
+                        <button type="button" id="edit-media-type-upload" class="edit-media-type-btn active flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-all bg-bb-500/20 text-bb-400 border border-bb-500/30">
+                            Upload File
+                        </button>
+                        <button type="button" id="edit-media-type-url" class="edit-media-type-btn flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-all bg-night-800/50 text-night-300 border border-night-700/50 hover:border-night-600">
+                            Use URL
+                        </button>
+                    </div>
+                    
+                    <!-- File Upload Area -->
+                    <div id="edit-upload-section">
+                        <div 
+                            id="edit-upload-area"
+                            class="relative border-2 border-dashed border-night-700/50 rounded-xl p-8 text-center hover:border-bb-500/50 transition-colors cursor-pointer"
+                        >
+                            <input 
+                                type="file" 
+                                id="edit-media" 
+                                name="media"
+                                accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,video/quicktime"
+                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                            >
+                            <div id="edit-upload-placeholder">
+                                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-night-800/50 flex items-center justify-center">
+                                    <svg class="w-8 h-8 text-night-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                </div>
+                                <p class="text-night-300 mb-1">Drop an image or video here, or click to browse</p>
+                                <p class="text-night-500 text-sm">PNG, JPG, GIF, WebP, MP4, WebM (max 50MB)</p>
+                            </div>
+                            <div id="edit-upload-preview" class="hidden">
+                                <div id="edit-preview-container" class="max-w-md mx-auto"></div>
+                                <button type="button" id="edit-remove-media" class="mt-4 text-red-400 hover:text-red-300 text-sm font-medium">
+                                    Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- URL Input Area -->
+                    <div id="edit-url-section" class="hidden">
+                        <div class="space-y-4">
+                            <div class="relative">
+                                <input 
+                                    type="url" 
+                                    id="edit-media_url" 
+                                    name="media_url"
+                                    placeholder="https://youtube.com/watch?v=... or https://drive.google.com/file/d/..."
+                                    class="w-full px-4 py-3 rounded-xl bg-night-800 border border-night-700 text-white placeholder-night-500 focus:outline-none focus:border-bb-500/50 focus:ring-2 focus:ring-bb-500/20 transition-all"
+                                >
+                                <button type="button" id="edit-validate-url-btn" class="absolute right-3 top-1/2 -translate-y-1/2 bg-night-700 hover:bg-night-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-all">
+                                    Preview
+                                </button>
+                            </div>
+                            <p id="edit-url-media-hint" class="text-sm text-night-500">
+                                Supports YouTube videos and Google Drive links
+                            </p>
+                            
+                            <!-- URL Preview -->
+                            <div id="edit-url-preview" class="hidden rounded-xl overflow-hidden bg-night-800/50 border border-night-700/50">
+                                <div id="edit-url-preview-container" class="aspect-video w-full"></div>
+                                <div class="p-3 flex items-center justify-between">
+                                    <span id="edit-url-preview-status" class="text-sm text-bb-400 flex items-center gap-2">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                        </svg>
+                                        Preview loaded
+                                    </span>
+                                    <button type="button" id="edit-clear-url" class="text-red-400 hover:text-red-300 text-sm font-medium">
+                                        Clear
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-night-200 mb-2">Author Name</label>
+                        <input type="text" id="edit-author-name" class="w-full px-4 py-3 rounded-xl bg-night-800 border border-night-700 text-white focus:outline-none focus:border-bb-500/50 focus:ring-2 focus:ring-bb-500/20">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-night-200 mb-2">Author Email</label>
+                        <input type="email" id="edit-author-email" class="w-full px-4 py-3 rounded-xl bg-night-800 border border-night-700 text-white focus:outline-none focus:border-bb-500/50 focus:ring-2 focus:ring-bb-500/20">
+                    </div>
+                </div>
+                
+                <div id="edit-error" class="hidden p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400"></div>
+                
+                <div class="flex items-center justify-end gap-3 pt-4">
+                    <button type="button" id="cancel-edit" class="px-5 py-2.5 rounded-xl bg-night-800 text-night-300 font-medium hover:bg-night-700 transition-all">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-bb-500 hover:bg-bb-400 text-night-950 font-semibold transition-all">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let apps = [];
+    let selectedIds = new Set();
+
+    function updateBulkActions() {
+        const bulkActions = document.getElementById('bulk-actions');
+        const selectedCount = document.getElementById('selected-count');
+        
+        if (selectedIds.size > 0) {
+            bulkActions.classList.remove('hidden');
+            selectedCount.textContent = selectedIds.size;
+        } else {
+            bulkActions.classList.add('hidden');
+        }
+    }
+
+    function createTableRow(app) {
+        const tagsHtml = app.tags.slice(0, 3).map(tag => 
+            `<span class="px-2 py-0.5 rounded bg-bb-500/10 text-bb-400 text-xs">${tag}</span>`
+        ).join('');
+        
+        return `
+            <tr class="border-b border-night-800/30 hover:bg-night-800/20" data-id="${app.id}">
+                <td class="px-4 py-4">
+                    <input type="checkbox" class="app-checkbox w-4 h-4 rounded bg-night-800 border-night-600 text-bb-500 focus:ring-bb-500/20" data-id="${app.id}">
+                </td>
+                <td class="px-4 py-4">
+                    <div class="w-16 h-12 rounded-lg overflow-hidden bg-night-800">
+                        ${(() => {
+                            if (app.media_provider === 'youtube') {
+                                const youtubeMatch = app.media_url.match(/embed\/([a-zA-Z0-9_-]{11})/);
+                                const youtubeId = youtubeMatch ? youtubeMatch[1] : null;
+                                return youtubeId 
+                                    ? `<img src="https://img.youtube.com/vi/${youtubeId}/default.jpg" alt="${app.title}" class="w-full h-full object-cover">`
+                                    : `<div class="w-full h-full flex items-center justify-center text-night-500 text-xs">YT</div>`;
+                            } else if (app.media_provider === 'google_drive') {
+                                return `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-night-700 to-night-800"><svg class="w-4 h-4 text-bb-400" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>`;
+                            } else if (app.media_type === 'video') {
+                                return `<video src="${app.media_url}" class="w-full h-full object-cover" muted></video>`;
+                            } else {
+                                return `<img src="${app.media_url}" alt="${app.title}" class="w-full h-full object-cover">`;
+                            }
+                        })()}
+                    </div>
+                </td>
+                <td class="px-4 py-4">
+                    <div class="font-medium text-white">${app.title}</div>
+                    <div class="text-xs text-night-500">${app.id.slice(0, 8)}...</div>
+                </td>
+                <td class="px-4 py-4">
+                    <div class="text-night-300 text-sm max-w-xs truncate">${app.description}</div>
+                </td>
+                <td class="px-4 py-4">
+                    <a href="${app.source_url}" target="_blank" class="text-bb-400 hover:text-bb-300 text-sm">${app.source_type}</a>
+                </td>
+                <td class="px-4 py-4">
+                    <div class="flex flex-wrap gap-1">${tagsHtml}</div>
+                </td>
+                <td class="px-4 py-4">
+                    <div class="text-night-300 text-sm">${app.author_name || '-'}</div>
+                </td>
+                <td class="px-4 py-4">
+                    <div class="flex items-center gap-2">
+                        <button class="edit-btn p-2 rounded-lg hover:bg-night-700 text-night-400 hover:text-white transition-all" data-id="${app.id}">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                        </button>
+                        <button class="delete-btn p-2 rounded-lg hover:bg-red-500/20 text-night-400 hover:text-red-400 transition-all" data-id="${app.id}">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }
+
+    async function loadApps() {
+        const loading = document.getElementById('loading');
+        const tableBody = document.getElementById('apps-table-body');
+        const emptyState = document.getElementById('empty-state');
+        const appCount = document.getElementById('app-count');
+
+        loading.classList.remove('hidden');
+        tableBody.innerHTML = '';
+        emptyState.classList.add('hidden');
+
+        try {
+            const response = await fetch('/api/apps?per_page=100');
+            const data = await response.json();
+            apps = data.apps;
+
+            loading.classList.add('hidden');
+            appCount.textContent = `${apps.length} app(s)`;
+
+            if (apps.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                tableBody.innerHTML = apps.map(createTableRow).join('');
+                attachRowListeners();
+            }
+        } catch (error) {
+            loading.classList.add('hidden');
+            emptyState.classList.remove('hidden');
+        }
+    }
+
+    function attachRowListeners() {
+        // Checkboxes
+        document.querySelectorAll('.app-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                if (checkbox.checked) {
+                    selectedIds.add(checkbox.dataset.id);
+                } else {
+                    selectedIds.delete(checkbox.dataset.id);
+                }
+                updateBulkActions();
+            });
+        });
+
+        // Edit buttons
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+            btn.addEventListener('click', () => openEditModal(btn.dataset.id));
+        });
+
+        // Delete buttons
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', () => deleteApp(btn.dataset.id));
+        });
+    }
+
+    // Media type toggle elements
+    const editMediaTypeUploadBtn = document.getElementById('edit-media-type-upload');
+    const editMediaTypeUrlBtn = document.getElementById('edit-media-type-url');
+    const editUploadSection = document.getElementById('edit-upload-section');
+    const editUrlSection = document.getElementById('edit-url-section');
+    const editMediaInput = document.getElementById('edit-media');
+    const editMediaUrlInput = document.getElementById('edit-media_url');
+    const editValidateUrlBtn = document.getElementById('edit-validate-url-btn');
+    const editUrlPreview = document.getElementById('edit-url-preview');
+    const editUrlPreviewContainer = document.getElementById('edit-url-preview-container');
+    const editUrlMediaHint = document.getElementById('edit-url-media-hint');
+    const editClearUrlBtn = document.getElementById('edit-clear-url');
+    const editUploadArea = document.getElementById('edit-upload-area');
+    const editUploadPlaceholder = document.getElementById('edit-upload-placeholder');
+    const editUploadPreview = document.getElementById('edit-upload-preview');
+    const editPreviewContainer = document.getElementById('edit-preview-container');
+    const editRemoveMediaBtn = document.getElementById('edit-remove-media');
+    
+    let editCurrentMediaMode = 'upload'; // 'upload' or 'url'
+    let editUrlPreviewValid = false;
+    
+    // Media type toggle
+    function setEditMediaMode(mode) {
+        editCurrentMediaMode = mode;
+        
+        if (mode === 'upload') {
+            editMediaTypeUploadBtn.classList.add('active', 'bg-bb-500/20', 'text-bb-400', 'border-bb-500/30');
+            editMediaTypeUploadBtn.classList.remove('bg-night-800/50', 'text-night-300', 'border-night-700/50');
+            editMediaTypeUrlBtn.classList.remove('active', 'bg-bb-500/20', 'text-bb-400', 'border-bb-500/30');
+            editMediaTypeUrlBtn.classList.add('bg-night-800/50', 'text-night-300', 'border-night-700/50');
+            editUploadSection.classList.remove('hidden');
+            editUrlSection.classList.add('hidden');
+            editMediaUrlInput.value = '';
+            editUrlPreview.classList.add('hidden');
+            editUrlPreviewValid = false;
+        } else {
+            editMediaTypeUrlBtn.classList.add('active', 'bg-bb-500/20', 'text-bb-400', 'border-bb-500/30');
+            editMediaTypeUrlBtn.classList.remove('bg-night-800/50', 'text-night-300', 'border-night-700/50');
+            editMediaTypeUploadBtn.classList.remove('active', 'bg-bb-500/20', 'text-bb-400', 'border-bb-500/30');
+            editMediaTypeUploadBtn.classList.add('bg-night-800/50', 'text-night-300', 'border-night-700/50');
+            editUrlSection.classList.remove('hidden');
+            editUploadSection.classList.add('hidden');
+            editMediaInput.value = '';
+            editPreviewContainer.innerHTML = '';
+            editUploadPreview.classList.add('hidden');
+            editUploadPlaceholder.classList.remove('hidden');
+        }
+    }
+    
+    editMediaTypeUploadBtn.addEventListener('click', () => setEditMediaMode('upload'));
+    editMediaTypeUrlBtn.addEventListener('click', () => setEditMediaMode('url'));
+    
+    // YouTube/Drive URL patterns
+    const youtubePatterns = [
+        /(?:https?:\/\/)?(?:www\.)?youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/,
+        /(?:https?:\/\/)?(?:www\.)?youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
+        /(?:https?:\/\/)?youtu\.be\/([a-zA-Z0-9_-]{11})/,
+        /(?:https?:\/\/)?(?:www\.)?youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/
+    ];
+    const drivePattern = /(?:https?:\/\/)?drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/;
+    
+    function getYoutubeId(url) {
+        for (const pattern of youtubePatterns) {
+            const match = url.match(pattern);
+            if (match) return match[1];
+        }
+        return null;
+    }
+    
+    function getDriveId(url) {
+        const match = url.match(drivePattern);
+        return match ? match[1] : null;
+    }
+    
+    // URL validation and preview
+    editValidateUrlBtn.addEventListener('click', () => {
+        const url = editMediaUrlInput.value.trim();
+        if (!url) {
+            editUrlMediaHint.textContent = 'Please enter a URL';
+            editUrlMediaHint.classList.remove('text-night-500', 'text-bb-400');
+            editUrlMediaHint.classList.add('text-red-400');
+            return;
+        }
+        
+        const youtubeId = getYoutubeId(url);
+        const driveId = getDriveId(url);
+        
+        if (youtubeId) {
+            editUrlPreviewContainer.innerHTML = `
+                <iframe 
+                    src="https://www.youtube.com/embed/${youtubeId}" 
+                    class="w-full h-full"
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen
+                ></iframe>
+            `;
+            editUrlPreview.classList.remove('hidden');
+            editUrlMediaHint.textContent = 'YouTube video will be embedded';
+            editUrlMediaHint.classList.remove('text-night-500', 'text-red-400');
+            editUrlMediaHint.classList.add('text-bb-400');
+            editUrlPreviewValid = true;
+        } else if (driveId) {
+            editUrlPreviewContainer.innerHTML = `
+                <iframe 
+                    src="https://drive.google.com/file/d/${driveId}/preview" 
+                    class="w-full h-full"
+                    frameborder="0"
+                    allow="autoplay"
+                ></iframe>
+            `;
+            editUrlPreview.classList.remove('hidden');
+            editUrlMediaHint.textContent = 'Google Drive file will be embedded';
+            editUrlMediaHint.classList.remove('text-night-500', 'text-red-400');
+            editUrlMediaHint.classList.add('text-bb-400');
+            editUrlPreviewValid = true;
+        } else {
+            const urlLower = url.toLowerCase();
+            const videoExts = ['.mp4', '.webm', '.mov'];
+            const imageExts = ['.jpg', '.jpeg', '.png', '.gif', '.webp'];
+            
+            const isVideo = videoExts.some(ext => urlLower.includes(ext));
+            const isImage = imageExts.some(ext => urlLower.includes(ext));
+            
+            if (isVideo) {
+                editUrlPreviewContainer.innerHTML = `
+                    <video src="${url}" class="w-full h-full object-contain" controls>
+                        Your browser does not support video playback.
+                    </video>
+                `;
+                editUrlPreview.classList.remove('hidden');
+                editUrlMediaHint.textContent = 'Video will be embedded directly';
+                editUrlMediaHint.classList.remove('text-night-500', 'text-red-400');
+                editUrlMediaHint.classList.add('text-bb-400');
+                editUrlPreviewValid = true;
+            } else if (isImage) {
+                editUrlPreviewContainer.innerHTML = `
+                    <img src="${url}" class="w-full h-full object-contain" alt="Preview">
+                `;
+                editUrlPreview.classList.remove('hidden');
+                editUrlMediaHint.textContent = 'Image will be displayed directly';
+                editUrlMediaHint.classList.remove('text-night-500', 'text-red-400');
+                editUrlMediaHint.classList.add('text-bb-400');
+                editUrlPreviewValid = true;
+            } else {
+                editUrlPreview.classList.add('hidden');
+                editUrlMediaHint.textContent = 'Unsupported URL format. Use YouTube, Google Drive, or direct media links.';
+                editUrlMediaHint.classList.remove('text-night-500', 'text-bb-400');
+                editUrlMediaHint.classList.add('text-red-400');
+                editUrlPreviewValid = false;
+            }
+        }
+    });
+    
+    editClearUrlBtn.addEventListener('click', () => {
+        editMediaUrlInput.value = '';
+        editUrlPreview.classList.add('hidden');
+        editUrlPreviewContainer.innerHTML = '';
+        editUrlMediaHint.textContent = 'Supports YouTube videos and Google Drive links';
+        editUrlMediaHint.classList.remove('text-bb-400', 'text-red-400');
+        editUrlMediaHint.classList.add('text-night-500');
+        editUrlPreviewValid = false;
+    });
+    
+    // File preview
+    editMediaInput.addEventListener('change', () => {
+        const file = editMediaInput.files[0];
+        if (!file) return;
+        
+        const url = URL.createObjectURL(file);
+        
+        if (file.type.startsWith('video/')) {
+            editPreviewContainer.innerHTML = `
+                <video src="${url}" class="w-full rounded-lg" controls></video>
+                <p class="mt-2 text-night-400 text-sm">${file.name}</p>
+            `;
+        } else {
+            editPreviewContainer.innerHTML = `
+                <img src="${url}" alt="Preview" class="w-full rounded-lg">
+                <p class="mt-2 text-night-400 text-sm">${file.name}</p>
+            `;
+        }
+        
+        editUploadPlaceholder.classList.add('hidden');
+        editUploadPreview.classList.remove('hidden');
+    });
+    
+    editRemoveMediaBtn.addEventListener('click', () => {
+        editMediaInput.value = '';
+        editPreviewContainer.innerHTML = '';
+        editUploadPreview.classList.add('hidden');
+        editUploadPlaceholder.classList.remove('hidden');
+    });
+    
+    // Drag and drop
+    editUploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        editUploadArea.classList.add('border-bb-500/50', 'bg-bb-500/5');
+    });
+    
+    editUploadArea.addEventListener('dragleave', () => {
+        editUploadArea.classList.remove('border-bb-500/50', 'bg-bb-500/5');
+    });
+    
+    editUploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        editUploadArea.classList.remove('border-bb-500/50', 'bg-bb-500/5');
+        
+        if (e.dataTransfer.files.length) {
+            editMediaInput.files = e.dataTransfer.files;
+            editMediaInput.dispatchEvent(new Event('change'));
+        }
+    });
+
+    function openEditModal(appId) {
+        const app = apps.find(a => a.id === appId);
+        if (!app) return;
+
+        // Fetch full app details
+        fetch(`/api/apps/${appId}`)
+            .then(res => res.json())
+            .then(fullApp => {
+                document.getElementById('edit-id').value = fullApp.id;
+                document.getElementById('edit-title').value = fullApp.title;
+                document.getElementById('edit-description').value = fullApp.description;
+                document.getElementById('edit-source-url').value = fullApp.source_url;
+                document.getElementById('edit-tags').value = fullApp.tags.join(', ');
+                document.getElementById('edit-author-name').value = fullApp.author_name || '';
+                document.getElementById('edit-author-email').value = fullApp.author_email || '';
+                
+                // Reset media fields
+                editMediaInput.value = '';
+                editMediaUrlInput.value = '';
+                editPreviewContainer.innerHTML = '';
+                editUrlPreviewContainer.innerHTML = '';
+                editUploadPreview.classList.add('hidden');
+                editUploadPlaceholder.classList.remove('hidden');
+                editUrlPreview.classList.add('hidden');
+                editUrlPreviewValid = false;
+                setEditMediaMode('upload');
+                
+                // If app has external media URL, show it in URL mode
+                if (fullApp.media_provider && fullApp.media_url) {
+                    setEditMediaMode('url');
+                    editMediaUrlInput.value = fullApp.media_url;
+                    // Auto-validate if it's a known provider
+                    if (fullApp.media_provider === 'youtube' || fullApp.media_provider === 'google_drive') {
+                        editValidateUrlBtn.click();
+                    }
+                }
+                
+                document.getElementById('edit-error').classList.add('hidden');
+                document.getElementById('edit-modal').classList.remove('hidden');
+            });
+    }
+
+    function closeEditModal() {
+        document.getElementById('edit-modal').classList.add('hidden');
+    }
+
+    async function saveEdit(e) {
+        e.preventDefault();
+        const appId = document.getElementById('edit-id').value;
+        const errorEl = document.getElementById('edit-error');
+
+        // Validate media if URL mode is selected
+        if (editCurrentMediaMode === 'url' && editMediaUrlInput.value.trim() && !editUrlPreviewValid) {
+            errorEl.textContent = 'Please validate the media URL by clicking Preview';
+            errorEl.classList.remove('hidden');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('title', document.getElementById('edit-title').value);
+        formData.append('description', document.getElementById('edit-description').value);
+        formData.append('source_url', document.getElementById('edit-source-url').value);
+        formData.append('tags', document.getElementById('edit-tags').value);
+        formData.append('author_name', document.getElementById('edit-author-name').value);
+        formData.append('author_email', document.getElementById('edit-author-email').value);
+
+        // Handle media - either file upload or URL
+        if (editCurrentMediaMode === 'upload' && editMediaInput.files[0]) {
+            formData.append('media', editMediaInput.files[0]);
+        } else if (editCurrentMediaMode === 'url' && editMediaUrlInput.value.trim()) {
+            formData.append('media_url', editMediaUrlInput.value.trim());
+        }
+        // If neither is provided, media won't be updated
+
+        try {
+            const response = await fetch(`/api/apps/${appId}`, {
+                method: 'PUT',
+                body: formData,
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || 'Failed to update');
+            }
+
+            closeEditModal();
+            loadApps();
+        } catch (error) {
+            errorEl.textContent = error.message;
+            errorEl.classList.remove('hidden');
+        }
+    }
+
+    async function deleteApp(appId) {
+        if (!confirm('Are you sure you want to delete this app?')) return;
+
+        try {
+            const response = await fetch(`/api/apps/${appId}`, { method: 'DELETE' });
+            if (response.ok) {
+                loadApps();
+            } else {
+                const data = await response.json();
+                alert(data.error || 'Failed to delete');
+            }
+        } catch (error) {
+            alert('Failed to delete app');
+        }
+    }
+
+    async function deleteSelected() {
+        if (!confirm(`Are you sure you want to delete ${selectedIds.size} app(s)?`)) return;
+
+        for (const id of selectedIds) {
+            try {
+                await fetch(`/api/apps/${id}`, { method: 'DELETE' });
+            } catch (error) {
+                console.error(`Failed to delete ${id}`);
+            }
+        }
+
+        selectedIds.clear();
+        updateBulkActions();
+        loadApps();
+    }
+
+    // Event Listeners
+    document.getElementById('refresh-btn').addEventListener('click', loadApps);
+    document.getElementById('select-all').addEventListener('change', (e) => {
+        document.querySelectorAll('.app-checkbox').forEach(checkbox => {
+            checkbox.checked = e.target.checked;
+            if (e.target.checked) {
+                selectedIds.add(checkbox.dataset.id);
+            } else {
+                selectedIds.delete(checkbox.dataset.id);
+            }
+        });
+        updateBulkActions();
+    });
+    document.getElementById('delete-selected').addEventListener('click', deleteSelected);
+    document.getElementById('close-modal').addEventListener('click', closeEditModal);
+    document.getElementById('cancel-edit').addEventListener('click', closeEditModal);
+    document.getElementById('modal-backdrop').addEventListener('click', closeEditModal);
+    document.getElementById('edit-form').addEventListener('submit', saveEdit);
+
+    // Initial load
+    loadApps();
+</script>
+{% endblock %}

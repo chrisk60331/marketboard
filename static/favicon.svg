@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2dd4a8"/>
+      <stop offset="50%" style="stop-color:#14b890"/>
+      <stop offset="100%" style="stop-color:#0d9474"/>
+    </linearGradient>
+  </defs>
+  <!-- Solid bright teal background - prevents dark mode inversion -->
+  <rect x="0" y="0" width="32" height="32" rx="6" fill="#2dd4a8"/>
+  <!-- Gradient overlay for depth -->
+  <rect x="0" y="0" width="32" height="32" rx="6" fill="url(#grad)"/>
+  <!-- Grid squares - dark but visible -->
+  <g fill="#042f28">
+    <rect x="6" y="6" width="8" height="8" rx="1.5"/>
+    <rect x="18" y="6" width="8" height="8" rx="1.5"/>
+    <rect x="6" y="18" width="8" height="8" rx="1.5"/>
+    <rect x="18" y="18" width="8" height="8" rx="1.5"/>
+  </g>
+</svg>

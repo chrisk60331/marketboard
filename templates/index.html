@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+
+{% block title %}Backboard Marketplace - Discover AI Apps{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute top-20 left-1/4 w-96 h-96 bg-bb-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute top-40 right-1/4 w-64 h-64 bg-bb-400/5 rounded-full blur-3xl"></div>
+    </div>
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16 relative">
+        <div class="text-center max-w-3xl mx-auto animate-fade-in">
+            <h1 class="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight mb-6">
+                <span class="text-white">Discover Apps Built on</span>
+                <br>
+                <span class="gradient-text">Backboard.io</span>
+            </h1>
+            <p class="text-xl text-night-300 mb-10 max-w-2xl mx-auto">
+                Explore the ecosystem of conversational AI applications with persistent memory and intelligent document processing.
+            </p>
+            
+            <!-- Search Bar -->
+            <div class="max-w-2xl mx-auto">
+                <div class="relative group">
+                    <input 
+                        type="text" 
+                        id="search-input"
+                        placeholder="Search apps, tags, or descriptions..."
+                        class="w-full px-6 py-4 rounded-2xl bg-night-900/80 border border-night-700/50 text-white placeholder-night-400 focus:outline-none focus:border-bb-500/50 focus:ring-2 focus:ring-bb-500/20 transition-all text-lg"
+                    >
+                    <button id="search-btn" class="absolute right-3 top-1/2 -translate-y-1/2 bg-bb-500 hover:bg-bb-400 text-night-950 px-5 py-2.5 rounded-xl font-semibold transition-all hover:scale-105">
+                        Search
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Filters & Tags -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+    <div class="flex flex-wrap items-center gap-3 mb-6">
+        <span class="text-night-400 text-sm font-medium">Filter:</span>
+        <button data-filter="all" class="filter-btn active px-4 py-2 rounded-lg text-sm font-medium transition-all bg-bb-500/20 text-bb-400 border border-bb-500/30">
+            All
+        </button>
+        <button data-filter="github" class="filter-btn px-4 py-2 rounded-lg text-sm font-medium transition-all bg-night-800/50 text-night-300 border border-night-700/50 hover:border-night-600">
+            <span class="inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                GitHub
+            </span>
+        </button>
+        <button data-filter="pypi" class="filter-btn px-4 py-2 rounded-lg text-sm font-medium transition-all bg-night-800/50 text-night-300 border border-night-700/50 hover:border-night-600">
+            <span class="inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0L1.608 6v12L12 24l10.392-6V6L12 0zm-1.073 1.445h.001l7.364 4.254-3.292 1.902-7.364-4.254 3.291-1.902zm-1.1 19.268l-7.364-4.254V8.082l7.364 4.254v8.377zm.073-9.896l-3.291-1.902 3.291-1.902 3.291 1.902-3.291 1.902zm9.464 5.642l-7.364 4.254V12.59l3.292-1.902v3.867l1.1-.636V9.953l2.972-1.717v8.223z"/></svg>
+                PyPI
+            </span>
+        </button>
+    </div>
+    
+    <!-- Tags Cloud -->
+    <div id="tags-cloud" class="flex flex-wrap gap-2 mb-8">
+        <!-- Tags will be loaded dynamically -->
+    </div>
+</section>
+
+<!-- Apps Grid -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+    <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Apps will be loaded dynamically -->
+    </div>
+    
+    <!-- Loading State -->
+    <div id="loading" class="flex items-center justify-center py-20">
+        <div class="flex items-center gap-3 text-night-400">
+            <svg class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span>Loading apps...</span>
+        </div>
+    </div>
+    
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-20">
+        <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-night-800/50 flex items-center justify-center">
+            <svg class="w-10 h-10 text-night-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+            </svg>
+        </div>
+        <h3 class="text-xl font-semibold text-white mb-2">No apps found</h3>
+        <p class="text-night-400 mb-6">Try adjusting your search or filters</p>
+        <a href="/submit" class="inline-flex items-center gap-2 bg-bb-500 hover:bg-bb-400 text-night-950 px-5 py-2.5 rounded-xl font-semibold transition-all hover:scale-105">
+            Submit the first app
+        </a>
+    </div>
+    
+    <!-- Pagination -->
+    <div id="pagination" class="hidden flex items-center justify-center gap-2 mt-12">
+        <button id="prev-page" class="px-4 py-2 rounded-lg bg-night-800/50 text-night-300 border border-night-700/50 hover:border-night-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+            Previous
+        </button>
+        <span id="page-info" class="px-4 py-2 text-night-400"></span>
+        <button id="next-page" class="px-4 py-2 rounded-lg bg-night-800/50 text-night-300 border border-night-700/50 hover:border-night-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+            Next
+        </button>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentPage = 1;
+    let currentFilter = 'all';
+    let currentSearch = '';
+    let currentTags = [];
+    
+    function createAppCard(app) {
+        const tagsHtml = app.tags.slice(0, 3).map(tag => 
+            `<span class="tag-chip px-2 py-0.5 rounded-md bg-bb-500/10 text-bb-400 text-xs font-medium cursor-pointer hover:bg-bb-500/20 transition-colors" data-tag="${tag}">${tag}</span>`
+        ).join('');
+        
+        const sourceIcon = app.source_type === 'github' 
+            ? `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>`
+            : `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0L1.608 6v12L12 24l10.392-6V6L12 0z"/></svg>`;
+        
+        // Handle different media providers for card display
+        let mediaHtml;
+        if (app.media_provider === 'youtube') {
+            // Extract YouTube ID and show thumbnail
+            const youtubeMatch = app.media_url.match(/embed\/([a-zA-Z0-9_-]{11})/);
+            const youtubeId = youtubeMatch ? youtubeMatch[1] : null;
+            if (youtubeId) {
+                mediaHtml = `
+                    <div class="relative w-full h-48">
+                        <img src="https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg" alt="${app.title}" class="w-full h-48 object-cover" loading="lazy">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-14 h-14 rounded-full bg-red-600 flex items-center justify-center shadow-lg">
+                                <svg class="w-6 h-6 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                mediaHtml = `<div class="w-full h-48 bg-night-800 flex items-center justify-center text-night-500">YouTube Video</div>`;
+            }
+        } else if (app.media_provider === 'google_drive') {
+            // Google Drive thumbnail - use a placeholder with play button
+            mediaHtml = `
+                <div class="relative w-full h-48 bg-gradient-to-br from-night-800 to-night-900 flex items-center justify-center">
+                    <div class="text-center">
+                        <div class="w-14 h-14 mx-auto rounded-full bg-bb-500/20 flex items-center justify-center mb-2">
+                            <svg class="w-6 h-6 text-bb-400 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </div>
+                        <span class="text-sm text-night-400">Google Drive Video</span>
+                    </div>
+                </div>
+            `;
+        } else if (app.media_type === 'video') {
+            mediaHtml = `<video src="${app.media_url}" class="w-full h-48 object-cover" muted></video>`;
+        } else {
+            mediaHtml = `<img src="${app.media_url}" alt="${app.title}" class="w-full h-48 object-cover" loading="lazy">`;
+        }
+        
+        return `
+            <a href="/app/${app.id}" class="card-hover group block rounded-2xl bg-night-900/60 border border-night-800/50 overflow-hidden">
+                <div class="relative overflow-hidden">
+                    ${mediaHtml}
+                    <div class="absolute inset-0 bg-gradient-to-t from-night-900 via-transparent to-transparent opacity-60"></div>
+                    <div class="absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded-lg glass text-xs font-medium ${app.source_type === 'github' ? 'text-white' : 'text-bb-300'}">
+                        ${sourceIcon}
+                        <span class="capitalize">${app.source_type}</span>
+                    </div>
+                </div>
+                <div class="p-5">
+                    <h3 class="text-lg font-semibold text-white mb-2 group-hover:text-bb-400 transition-colors line-clamp-1">${app.title}</h3>
+                    <p class="text-night-400 text-sm mb-4 line-clamp-2">${app.description}</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${tagsHtml}
+                    </div>
+                </div>
+            </a>
+        `;
+    }
+    
+    async function loadApps() {
+        const loading = document.getElementById('loading');
+        const grid = document.getElementById('apps-grid');
+        const empty = document.getElementById('empty-state');
+        const pagination = document.getElementById('pagination');
+        
+        loading.classList.remove('hidden');
+        grid.innerHTML = '';
+        empty.classList.add('hidden');
+        
+        const params = new URLSearchParams();
+        params.set('page', currentPage);
+        params.set('per_page', 12);
+        if (currentSearch) params.set('q', currentSearch);
+        if (currentFilter !== 'all') params.set('source_type', currentFilter);
+        if (currentTags.length) params.set('tags', currentTags.join(','));
+        
+        try {
+            const response = await fetch(`/api/apps?${params}`);
+            const data = await response.json();
+            
+            loading.classList.add('hidden');
+            
+            if (data.apps.length === 0) {
+                empty.classList.remove('hidden');
+                pagination.classList.add('hidden');
+            } else {
+                grid.innerHTML = data.apps.map(createAppCard).join('');
+                pagination.classList.remove('hidden');
+                
+                document.getElementById('page-info').textContent = `Page ${data.page}`;
+                document.getElementById('prev-page').disabled = data.page <= 1;
+                document.getElementById('next-page').disabled = data.apps.length < data.per_page;
+                
+                // Add click handlers for tag chips
+                document.querySelectorAll('.tag-chip').forEach(chip => {
+                    chip.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const tag = chip.dataset.tag;
+                        if (!currentTags.includes(tag)) {
+                            currentTags.push(tag);
+                            currentPage = 1;
+                            loadApps();
+                            updateTagsDisplay();
+                        }
+                    });
+                });
+            }
+        } catch (error) {
+            loading.classList.add('hidden');
+            empty.classList.remove('hidden');
+        }
+    }
+    
+    async function loadTags() {
+        try {
+            const response = await fetch('/api/apps/tags');
+            const data = await response.json();
+            
+            const cloud = document.getElementById('tags-cloud');
+            cloud.innerHTML = data.tags.slice(0, 15).map(tag => 
+                `<button class="cloud-tag px-3 py-1.5 rounded-lg text-sm font-medium transition-all bg-night-800/30 text-night-400 border border-night-700/30 hover:border-bb-500/30 hover:text-bb-400" data-tag="${tag.name}">
+                    ${tag.name} <span class="text-night-500">(${tag.count})</span>
+                </button>`
+            ).join('');
+            
+            document.querySelectorAll('.cloud-tag').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tag = btn.dataset.tag;
+                    if (!currentTags.includes(tag)) {
+                        currentTags.push(tag);
+                        currentPage = 1;
+                        loadApps();
+                        updateTagsDisplay();
+                    }
+                });
+            });
+        } catch (error) {
+            console.error('Failed to load tags:', error);
+        }
+    }
+    
+    function updateTagsDisplay() {
+        const cloud = document.getElementById('tags-cloud');
+        const selectedHtml = currentTags.map(tag => 
+            `<button class="selected-tag px-3 py-1.5 rounded-lg text-sm font-medium transition-all bg-bb-500/20 text-bb-400 border border-bb-500/30" data-tag="${tag}">
+                ${tag} <span class="ml-1">×</span>
+            </button>`
+        ).join('');
+        
+        const existingSelected = cloud.querySelectorAll('.selected-tag');
+        existingSelected.forEach(el => el.remove());
+        
+        if (selectedHtml) {
+            cloud.insertAdjacentHTML('afterbegin', selectedHtml);
+            cloud.querySelectorAll('.selected-tag').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentTags = currentTags.filter(t => t !== btn.dataset.tag);
+                    currentPage = 1;
+                    loadApps();
+                    updateTagsDisplay();
+                });
+            });
+        }
+    }
+    
+    // Event Listeners
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.remove('active', 'bg-bb-500/20', 'text-bb-400', 'border-bb-500/30');
+                b.classList.add('bg-night-800/50', 'text-night-300', 'border-night-700/50');
+            });
+            btn.classList.add('active', 'bg-bb-500/20', 'text-bb-400', 'border-bb-500/30');
+            btn.classList.remove('bg-night-800/50', 'text-night-300', 'border-night-700/50');
+            
+            currentFilter = btn.dataset.filter;
+            currentPage = 1;
+            loadApps();
+        });
+    });
+    
+    document.getElementById('search-btn').addEventListener('click', () => {
+        currentSearch = document.getElementById('search-input').value;
+        currentPage = 1;
+        loadApps();
+    });
+    
+    document.getElementById('search-input').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            currentSearch = e.target.value;
+            currentPage = 1;
+            loadApps();
+        }
+    });
+    
+    document.getElementById('prev-page').addEventListener('click', () => {
+        if (currentPage > 1) {
+            currentPage--;
+            loadApps();
+        }
+    });
+    
+    document.getElementById('next-page').addEventListener('click', () => {
+        currentPage++;
+        loadApps();
+    });
+    
+    // Initial Load
+    loadApps();
+    loadTags();
+</script>
+{% endblock %}

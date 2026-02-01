@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Backboard Marketplace{% endblock %}</title>
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon.png') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        'bb': {
+                            50: '#f0fdf9',
+                            100: '#ccfbeb',
+                            200: '#9af5d8',
+                            300: '#5fe9c2',
+                            400: '#2dd4a8',
+                            500: '#14b890',
+                            600: '#0d9474',
+                            700: '#0f7660',
+                            800: '#115d4e',
+                            900: '#134d42',
+                            950: '#042f28',
+                        },
+                        'night': {
+                            50: '#f6f6f7',
+                            100: '#e2e3e5',
+                            200: '#c5c6cb',
+                            300: '#a0a2a9',
+                            400: '#7c7e87',
+                            500: '#61636c',
+                            600: '#4d4e56',
+                            700: '#3f4046',
+                            800: '#27282c',
+                            900: '#1a1b1e',
+                            950: '#0d0e10',
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'slide-up': 'slideUp 0.4s ease-out',
+                        'pulse-slow': 'pulse 3s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass {
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            background: rgba(13, 14, 16, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #2dd4a8 0%, #14b890 50%, #0d9474 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -12px rgba(45, 212, 168, 0.15);
+        }
+        .bg-grid {
+            background-image: 
+                linear-gradient(rgba(45, 212, 168, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(45, 212, 168, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+        .glow {
+            box-shadow: 0 0 60px 20px rgba(45, 212, 168, 0.1);
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body class="bg-night-950 text-night-100 font-sans min-h-screen bg-grid">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="/" class="flex items-center gap-3 group">
+                    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-bb-400 to-bb-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <svg class="w-5 h-5 text-night-950" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-bold tracking-tight">
+                        <span class="text-white">Backboard</span>
+                        <span class="text-bb-400">Market</span>
+                    </span>
+                </a>
+                
+                <div class="flex items-center gap-4">
+                    <a href="/" class="text-night-300 hover:text-white transition-colors px-3 py-2 text-sm font-medium">
+                        Browse
+                    </a>
+                    <a href="/admin" class="text-night-300 hover:text-white transition-colors px-3 py-2 text-sm font-medium">
+                        Admin
+                    </a>
+                    <a href="/submit" class="bg-bb-500 hover:bg-bb-400 text-night-950 px-4 py-2 rounded-lg text-sm font-semibold transition-all hover:scale-105 shadow-lg shadow-bb-500/20">
+                        Submit App
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-16 min-h-screen">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-night-800/50 mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-bb-400 to-bb-600 flex items-center justify-center">
+                        <svg class="w-4 h-4 text-night-950" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+                        </svg>
+                    </div>
+                    <span class="text-night-400 text-sm">Powered by Backboard.io</span>
+                </div>
+                <div class="text-night-500 text-sm">
+                    Discover apps built with conversational AI
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
